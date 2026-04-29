@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --surface2: #181c24;
+      --border: #1e2330;
+      --accent: #00e5ff;
+      --accent2: #7c3aed;
+      --safe: #00e676;
+      --low: #69f0ae;
+      --medium: #ffd740;
+      --high: #ff6d00;
+      --critical: #ff1744;
+      --text: #e8eaf0;
+      --muted: #6b7280;
+      --mono: 'Space Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 400px;
+      min-height: 200px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-icon {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .logo-text {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .logo-text span { color: var(--accent); }
+    .settings-btn {
+      background: none; border: none;
+      color: var(--muted); cursor: pointer;
+      padding: 4px; border-radius: 4px;
+      transition: color 0.2s;
+      font-size: 16px;
+    }
+    .settings-btn:hover { color: var(--text); }
+
+    /* ── VIEWS ── */
+    .view { display: none; padding: 16px; }
+    .view.active { display: block; }
+
+    /* ── API KEY VIEW ── */
+    .setup-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .setup-desc {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .setup-desc a { color: var(--accent); text-decoration: none; }
+    .input-group { margin-bottom: 12px; }
+    .input-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .input-field {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-field:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0097a7);
+      color: #000;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* ── SCAN VIEW ── */
+    .url-bar {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .url-bar-label {
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .url-bar-text {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    .scan-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #00e5ff15, #7c3aed15);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .scan-btn:hover {
+      background: linear-gradient(135deg, #00e5ff25, #7c3aed25);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px #00e5ff20;
+    }
+
+    /* ── LOADING ── */
+    .loading-view {
+      text-align: center;
+      padding: 32px 16px;
+    }
+    .scan-animation {
+      position: relative;
+      width: 80px; height: 80px;
+      margin: 0 auto 16px;
+    }
+    .scan-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid transparent;
+    }
+    .ring1 {
+      inset: 0;
+      border-top-color: var(--accent);
+      animation: spin 1s linear infinite;
+    }
+    .ring2 {
+      inset: 12px;
+      border-right-color: var(--accent2);
+      animation: spin 0.7s linear infinite reverse;
+    }
+    .ring3 {
+      inset: 24px;
+      border-bottom-color: var(--accent);
+      animation: spin 1.3s linear infinite;
+    }
+    .scan-center {
+      position: absolute;
+      inset: 32px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0.6;
+      animation: pulse 1s ease-in-out infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.3); opacity: 1; } }
+
+    .loading-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .loading-sub {
+      font-size: 11px;
+      color: var(--muted);
+      animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    /* ── RESULTS ── */
+    .risk-banner {
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 14px;
+      border: 1px solid;
+      position: relative;
+      overflow: hidden;
+    }
+    .risk-banner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+    }
+    .risk-score {
+      font-family: var(--mono);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      min-width: 52px;
+      text-align: center;
+    }
+    .risk-info { flex: 1; }
+    .risk-level {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .risk-verdict {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .risk-SAFE    { color: var(--safe);     border-color: var(--safe);     background: #00e67608; }
+    .risk-LOW     { color: var(--low);      border-color: var(--low);      background: #69f0ae08; }
+    .risk-MEDIUM  { color: var(--medium);   border-color: var(--medium);   background: #ffd74008; }
+    .risk-HIGH    { color: var(--high);     border-color: var(--high);     background: #ff6d0008; }
+    .risk-CRITICAL{ color: var(--critical); border-color: var(--critical); background: #ff174408; }
+
+    .section {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .section-header {
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .section-body { padding: 10px 12px; }
+
+    .summary-text {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .threat-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .threat-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .threat-badge {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 3px;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+    .badge-LOW    { background: #69f0ae20; color: var(--low); }
+    .badge-MEDIUM { background: #ffd74020; color: var(--medium); }
+    .badge-HIGH   { background: #ff6d0020; color: var(--high); }
+    .threat-info { flex: 1; }
+    .threat-type  { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+    .threat-desc  { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+    .positive-item, .rec-item {
+      display: flex; align-items: flex-start;
+      gap: 8px; padding: 5px 0;
+      font-size: 12px; line-height: 1.5; color: var(--text);
+    }
+    .positive-item .icon { color: var(--safe); font-size: 12px; }
+    .rec-item .icon { color: var(--accent); font-size: 12px; }
+
+    .rescan-row {
+      display: flex; gap: 8px; margin-top: 12px;
+    }
+    .btn-sm {
+      flex: 1; padding: 8px 10px;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      font-family: var(--mono); font-size: 10px;
+      cursor: pointer; letter-spacing: 0.05em;
+      transition: all 0.15s;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+
+    .error-box {
+      background: #ff174410;
+      border: 1px solid #ff174440;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #ff6b6b;
+      line-height: 1.5;
+    }
+
+    /* settings view */
+    .back-btn {
+      background: none; border: none;
+      color: var(--muted); cursor: pointer;
+      font-family: var(--mono); font-size: 11px;
+      padding: 0; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 4px;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--text); }
+
+    .key-display {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+
+    .footer {
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-text {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--border);
+      letter-spacing: 0.05em;
+    }
+    .footer-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--safe);
+      animation: pulse 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🛡</div>
+    <div class="logo-text">Secure<span>AI</span></div>
+  </div>
+  <button class="settings-btn" id="settingsBtn" title="Settings">⚙</button>
+</div>
+
+<!-- VIEW: API KEY SETUP -->
+<div class="view active" id="setupView">
+  <p class="setup-title">// Setup Required</p>
+  <p class="setup-desc">
+    SecureAI uses the Claude API for AI-powered analysis.<br>
+    Enter your Anthropic API key to get started.<br>
+    <a href="https://console.anthropic.com" target="_blank">Get your key →</a>
+  </p>
+  <div class="input-group">
+    <label class="input-label">ANTHROPIC_API_KEY</label>
+    <input type="password" class="input-field" id="apiKeyInput" placeholder="sk-ant-..." />
+  </div>
+  <button class="btn btn-primary" id="saveKeyBtn">SAVE & CONTINUE</button>
+</div>
+
+<!-- VIEW: SCAN -->
+<div class="view" id="scanView">
+  <div class="url-bar">
+    <div class="url-bar-label">// Current Page</div>
+    <div class="url-bar-text" id="currentUrl">Loading...</div>
+  </div>
+  <button class="scan-btn" id="scanBtn">
+    <span>⚡</span> RUN SECURITY SCAN
+  </button>
+</div>
+
+<!-- VIEW: LOADING -->
+<div class="view" id="loadingView">
+  <div class="loading-view">
+    <div class="scan-animation">
+      <div class="scan-ring ring1"></div>
+      <div class="scan-ring ring2"></div>
+      <div class="scan-ring ring3"></div>
+      <div class="scan-center"></div>
+    </div>
+    <div class="loading-title">Analyzing Security...</div>
+    <div class="loading-sub">AI scanning in progress</div>
+  </div>
+</div>
+
+<!-- VIEW: RESULTS -->
+<div class="view" id="resultsView">
+  <!-- Risk Banner -->
+  <div class="risk-banner" id="riskBanner">
+    <div class="risk-score" id="riskScore">--</div>
+    <div class="risk-info">
+      <div class="risk-level" id="riskLevel">SCANNING</div>
+      <div class="risk-verdict" id="riskVerdict"></div>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox" style="display:none;"></div>
+
+  <!-- Summary -->
+  <div class="section" id="summarySection">
+    <div class="section-header">📋 Summary</div>
+    <div class="section-body">
+      <div class="summary-text" id="summaryText"></div>
+    </div>
+  </div>
+
+  <!-- Threats -->
+  <div class="section" id="threatsSection" style="display:none;">
+    <div class="section-header">⚠️ Threats Detected</div>
+    <div class="section-body" id="threatsList"></div>
+  </div>
+
+  <!-- Positives -->
+  <div class="section" id="positivesSection" style="display:none;">
+    <div class="section-header">✅ Security Positives</div>
+    <div class="section-body" id="positivesList"></div>
+  </div>
+
+  <!-- Recommendations -->
+  <div class="section" id="recsSection" style="display:none;">
+    <div class="section-header">💡 Recommendations</div>
+    <div class="section-body" id="recsList"></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="rescan-row">
+    <button class="btn-sm" id="rescanBtn">↻ RESCAN</button>
+    <button class="btn-sm" id="copyReportBtn">📋 COPY REPORT</button>
+  </div>
+</div>
+
+<!-- VIEW: SETTINGS -->
+<div class="view" id="settingsView">
+  <button class="back-btn" id="backBtn">← BACK</button>
+  <p class="setup-title">// Settings</p>
+  <p class="input-label" style="margin-bottom:6px;">STORED API KEY</p>
+  <div class="key-display" id="keyDisplay">No key stored</div>
+  <div class="input-group">
+    <label class="input-label">UPDATE API KEY</label>
+    <input type="password" class="input-field" id="updateKeyInput" placeholder="sk-ant-..." />
+  </div>
+  <button class="btn btn-primary" id="updateKeyBtn">UPDATE KEY</button>
+</div>
+
+<div class="footer">
+  <span class="footer-text">SECUREAI v1.0 // POWERED BY CLAUDE</span>
+  <div class="footer-dot"></div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
